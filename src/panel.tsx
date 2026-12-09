@@ -6,7 +6,7 @@ const snap = atom<Snapshot | null>(null)
 const tab = atom('tab', 'skill', { persist: 'plugin' })
 const onlyUnused = atom('onlyUnused', false, { persist: 'plugin' })
 const onlyGone = atom('onlyGone', false, { persist: 'plugin' })
-const lang = atom<Lang>('lang', 'en', { persist: 'plugin' })
+const lang = atom<Lang>('lang', 'zh-TW', { persist: 'plugin' })
 const range = atom('range', 30, { persist: 'plugin' })
 const project = atom('project', 'all', { persist: 'plugin' })
 const sortBy = atom('sortBy', 'usage', { persist: 'plugin' })
@@ -351,8 +351,8 @@ export default function Panel() {
             <Select
               label={t(l, 'language')}
               value={l}
-              options={[{ value: 'en', label: 'English' }, { value: 'de', label: 'Deutsch' }, { value: 'es', label: 'Español' }]}
-              onChange={(v) => set(lang, v === 'de' ? 'de' : v === 'es' ? 'es' : 'en')}
+              options={[{ value: 'en', label: 'English' }, { value: 'de', label: 'Deutsch' }, { value: 'es', label: 'Español' }, { value: 'zh-TW', label: '繁體中文' }]}
+              onChange={(v) => set(lang, v === 'de' ? 'de' : v === 'es' ? 'es' : v === 'zh-TW' ? 'zh-TW' : 'en')}
             />
             {memory.length > 0 ? <Grid columns={1} gap="sm">{memory.map((r) => <Tile2 key={r.id} r={r} l={l} />)}</Grid> : null}
             <Heading level={3}>{t(l, 'toolsByCalls')}</Heading>

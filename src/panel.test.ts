@@ -9,7 +9,7 @@ const rows = Array.from({ length: 250 }, (_, i) => ({ ...base.rows[0], id: `skil
 test('a long list is paged, and another sort starts again at the first page', async () => {
   const p = await mount(panel, {
     host: mockHost({ requests: { 'usage.get': { ...base, rows } } }),
-    persisted: { plugin: { showTiles: false, tab: 'skill' } }
+    persisted: { plugin: { lang: 'en', showTiles: false, tab: 'skill' } }
   })
   const next = () => p.findAll({ type: 'Button', text: 'Next' })[0]
   assert.ok(p.find({ text: '1–100 of 250' }))

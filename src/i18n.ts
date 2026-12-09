@@ -1,5 +1,5 @@
 // Three languages, English first. The panel picks one; the worker only sends language-neutral codes.
-export type Lang = 'en' | 'de' | 'es'
+export type Lang = 'en' | 'de' | 'es' | 'zh-TW'
 
 const en = {
   title: 'Context balance',
@@ -337,8 +337,120 @@ const es: typeof en = {
   'note.disabled': 'desactivado'
 }
 
+const zhTW: typeof en = {
+  title: '情境用量收支',
+  rescan: '重新掃描',
+  language: '語言',
+  loading: '載入中…',
+  showTiles: '顯示摘要方塊',
+  loadFailed: '無法載入數字。',
+  retry: '重試',
+  alwaysLoaded: '常駐載入',
+  alwaysLoadedHint: '{ai} 每個工作階段的 token（Skill、代理、指示）',
+  savings: '已載入但未使用',
+  savingsHint: '{n} 個項目的 token，在此期間未被呼叫',
+  skills: 'Skill',
+  mcp: 'MCP',
+  agents: '代理',
+  plugins: '外掛',
+  other: '其他',
+  calls: '呼叫次數',
+  unused: '未使用',
+  alwaysBadge: '常駐載入',
+  area: '區塊',
+  noSkills: '找不到 Skill',
+  noMcp: '找不到 MCP 伺服器',
+  noAgents: '找不到代理',
+  noPlugins: '找不到外掛',
+  tokens: '≈ 每個工作階段 {n} token',
+  alwaysInPeriod: '常駐載入：≈ {n} token × {sessions} 個工作階段 ≈ 此期間共 {total} token',
+  tokensUnknown: 'token 未知',
+  manualOnly: '僅手動',
+  usedTimes: '已使用 {n} 次',
+  notInstalled: '未安裝',
+  freeBadge: '不耗用量',
+  usageOnly: '僅在使用紀錄中看到',
+  lastUsed: '最後使用',
+  toolsByCalls: '工具呼叫排行',
+  noCalls: '尚無呼叫',
+  reset: '重設計數',
+  footer: 'token 為估算值（每 4 個字元算 1 token）。未啟動伺服器時，無法得知 MCP 的用量。專案內的項目只在該專案中載入，因此不計入總數。',
+  range: '期間',
+  'range.0': '最近一次工作階段',
+  'range.7': '最近 7 天',
+  'range.30': '最近 30 天',
+  'range.90': '最近 90 天',
+  search: '搜尋',
+  searchPlaceholder: '依名稱篩選',
+  details: '詳細資料',
+  openFolder: '開啟資料夾',
+  pageRange: '第 {from}–{to} 筆，共 {total} 筆',
+  prev: '上一頁',
+  next: '下一頁',
+  sort: '排序方式',
+  'sort.usage': '最常使用',
+  'sort.tokens': 'token 用量',
+  'sort.name': '名稱',
+  'sort.recent': '最後使用',
+  scope: '層級',
+  projectSel: '專案',
+  scopeAll: '所有專案',
+  scopeCurrent: '目前',
+  'period.0': '最近一次工作階段',
+  'period.n': '最近 {n} 天',
+  sessionInfo: '{name} 的最近一次工作階段，最後活動時間',
+  'scope.all': '全部',
+  'scope.global': '全域',
+  'scope.project': '專案',
+  importingTitle: '正在讀取過去的工作階段…',
+  importing: '{done} / {total} 個工作階段檔案。執行期間數字會持續增加。',
+  split: '{a} 由模型使用 · {d} 由你手動輸入',
+  noData: '沒有使用資料',
+  installedFor: '安裝於',
+  usedBy: '使用者',
+  agentFilter: 'AI',
+  allAgents: '所有 AI',
+  onlyUnused: '只顯示未使用的',
+  existsIn: '存在於',
+  existsGlobal: '全域（每個專案都會載入）',
+  existsProject: '專案 {name}',
+  alsoIn: '另外 {n} 個',
+  usedInLabel: '使用於（所選期間）',
+  infoTitle: '減少情境用量',
+  infoNote: '此外掛只呈現事實，不會更動任何檔案。減少載入量的做法：',
+  'tip.1': '僅手動的 Skill（在其 SKILL.md 設定 disable-model-invocation: true）只會在你用名稱呼叫時才載入，描述文字就不再佔用情境。',
+  'tip.2': '只在單一專案使用的 Skill，應放在該專案自己的 skills 資料夾，而不是全域資料夾，這樣只有在該專案才會載入。卡片會顯示項目存在於哪裡、使用於哪裡。',
+  'tip.3': '外掛可以在設定中關閉，關閉後它的所有 Skill 與代理都不會再載入。',
+  'tip.4': 'MCP 伺服器可以改成依專案新增，而不是全域。每個伺服器的工具清單在每個工作階段都會佔用情境。',
+  'tip.5': '隨 Orca 或外掛附帶的項目由它們自行管理，保持原樣即可。',
+  'src.user': '使用者',
+  'src.codex': 'Codex',
+  'src.agents': '共用（.agents）',
+  'src.global': '全域',
+  'src.orca': 'Orca（內建）',
+  'src.projects': '{n} 個專案',
+  'src.elsewhere': '專案或其他位置',
+  'src.builtin': '內建或其他位置',
+  'src.connector': '連接器',
+  'src.removedplugin': '外掛 {n}（未安裝）',
+  'src.claudeBuiltin': 'Claude Code（內建）',
+  'src.removedcodex': 'Codex，未安裝',
+  'src.removedproject': '專案 {n}（已不存在）',
+  'src.removed': '未安裝（僅在使用紀錄中看到）',
+  tokensMcp: '用量取決於工具',
+  onlyGone: '只顯示未安裝的項目',
+  goneHint: '仍在使用，但已不再安裝，可能已被移除或搬移。',
+  'src.plugin': '外掛 {n}',
+  'src.project': '專案 {n}',
+  'src.marketplace': '{n}',
+  'note.content': '呼叫時載入：每次約 {n} token，{calls} 次呼叫 ≈ 此期間共 {total} token',
+  'note.tools': '使用了 {n} 個工具：{list}',
+  'note.enabled': '已啟用',
+  'note.disabled': '已停用'
+}
+
 export type Key = keyof typeof en
-const dict: Record<Lang, typeof en> = { en, de, es }
+const dict: Record<Lang, typeof en> = { en, de, es, 'zh-TW': zhTW }
 
 export function t(lang: Lang, key: Key, vars: Record<string, string | number> = {}): string {
   // A missing text must never break the panel: fall back to English, then to the key itself.
@@ -359,7 +471,7 @@ export function note(lang: Lang, code: string, extra: { total?: string; calls?: 
   return key in en ? t(lang, key, { n: n ?? '', list: rest.join(':'), total: extra.total ?? '', calls: extra.calls ?? '' }) : code
 }
 
-export const dateLocale = (lang: Lang): string => (lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : 'en-US')
+export const dateLocale = (lang: Lang): string => (lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : lang === 'zh-TW' ? 'zh-TW' : 'en-US')
 
 /** Display name of an AI as reported by a transcript, a hook or the inventory. */
 export function agentName(raw: string): string {
