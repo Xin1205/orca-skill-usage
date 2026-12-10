@@ -123,7 +123,7 @@ function Tile2({ r, l }: { r: Row; l: Lang }) {
             {r.manual ? <Badge>{t(l, 'freeBadge')}</Badge> : null}
             {!r.installed ? <Badge>{t(l, 'usageOnly')}</Badge> : null}
           </Line>
-          <Button variant="ghost" size="sm" onPress={toggle}>{`${t(l, 'details')} ${open ? '▴' : '▾'}`}</Button>
+          <Button variant="outline" size="sm" onPress={toggle}>{`${t(l, 'details')} ${open ? '▴' : '▾'}`}</Button>
         </Line>
         <Text muted size="xs">{parts.join(' · ')}</Text>
         {r.direct > 0 ? <Text muted size="xs">{t(l, 'split', { a: fmt(r.auto, l), d: fmt(r.direct, l) })}</Text> : null}
@@ -139,7 +139,7 @@ function Tile2({ r, l }: { r: Row; l: Lang }) {
             {(r.dirs ?? []).map((d) => (
               <Line key={d} justify="between" align="center" gap="xs">
                 <Text muted size="xs" truncate>{d}</Text>
-                <Button variant="ghost" size="sm" icon="folder" onPress={() => void plugin.request('folder.open', { path: d })}>{t(l, 'openFolder')}</Button>
+                <Button variant="outline" size="sm" icon="folder" onPress={() => void plugin.request('folder.open', { path: d })}>{t(l, 'openFolder')}</Button>
               </Line>
             ))}
             {isGone(r) ? <Text muted size="xs">{t(l, 'goneHint')}</Text> : null}
@@ -179,9 +179,9 @@ function List({ rows, empty, l }: { rows: Row[]; empty: Key; l: Lang }) {
   const go = (n: number) => () => set(page, { key, n })
   const pager = pages > 1 ? (
     <Line justify="between">
-      <Button variant="ghost" size="sm" disabled={p === 0} onPress={go(p - 1)}>{t(l, 'prev')}</Button>
+      <Button variant="outline" size="sm" disabled={p === 0} onPress={go(p - 1)}>{t(l, 'prev')}</Button>
       <Text muted size="xs">{t(l, 'pageRange', { from: fmt(p * MAX_CARDS + 1, l), to: fmt(Math.min((p + 1) * MAX_CARDS, shown.length), l), total: fmt(shown.length, l) })}</Text>
-      <Button variant="ghost" size="sm" disabled={p === pages - 1} onPress={go(p + 1)}>{t(l, 'next')}</Button>
+      <Button variant="outline" size="sm" disabled={p === pages - 1} onPress={go(p + 1)}>{t(l, 'next')}</Button>
     </Line>
   ) : null
   return (
@@ -267,7 +267,7 @@ export default function Panel() {
     <Stack gap="md">
       <Line justify="between">
         <Heading>{t(l, 'title')}</Heading>
-        <Button variant="ghost" size="sm" icon="refresh" onPress={() => void plugin.request('inventory.scan', view()).then((x) => set(snap, x))}>
+        <Button variant="outline" size="sm" icon="refresh" onPress={() => void plugin.request('inventory.scan', view()).then((x) => set(snap, x))}>
           {t(l, 'rescan')}
         </Button>
       </Line>
@@ -359,7 +359,7 @@ export default function Panel() {
             {s.tools.length === 0 ? <EmptyState title={t(l, 'noCalls')} /> : s.tools.map((x) => (
               <Progress key={x.name} label={`${x.name} · ${fmt(x.count, l)}×`} value={Math.round((x.count / maxTool) * 100)} />
             ))}
-            <Button variant="ghost" tone="danger" size="sm" onPress={() => void plugin.request('usage.reset', view()).then((x) => set(snap, x))}>
+            <Button variant="outline" tone="danger" size="sm" onPress={() => void plugin.request('usage.reset', view()).then((x) => set(snap, x))}>
               {t(l, 'reset')}
             </Button>
           </Stack>
