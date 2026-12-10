@@ -1,6 +1,6 @@
 import { atom, Badge, Button, Callout, Card, Collapsible, EmptyState, Grid, Heading, Input, plugin, Progress, read, RelativeTime, Row as Line, Select, Separator, set, Stack, Switch, Tab, Table, Tabs, Text, Textarea, type PanelContext } from 'orca'
 import { totalCalls } from './totals'
-import { agentName, agentNames, dateLocale, note, origin, source, t, type Key, type Lang } from './i18n'
+import { agentLabel, agentName, agentNames, dateLocale, note, origin, source, t, type Key, type Lang } from './i18n'
 import { AIS, countByAi, emptyExtra, filterMatrix, linesToPaths, normalizeExtra, type Ai, type MatrixExtra, type MatrixRow, type MatrixSnapshot } from './matrix'
 
 const snap = atom<Snapshot | null>(null)
@@ -109,8 +109,8 @@ function Tile2({ r, l }: { r: Row; l: Lang }) {
   // Usage per AI, summed over raw names that map to the same AI.
   const used: Record<string, number> = {}
   for (const [a, c] of Object.entries(r.byAgent)) used[agentName(a)] = (used[agentName(a)] ?? 0) + c
-  const usedBy = Object.entries(used).map(([a, c]) => `${a} ${c}×`).join(', ')
-  const installed = agentNames(r.agents)
+  const usedBy = Object.entries(used).map(([a, c]) => `${agentLabel(l, a)} ${c}×`).join(', ')
+  const installed = agentNames(r.agents).map((a) => agentLabel(l, a))
   // Without a file there is nothing to measure; an MCP server's cost depends on its tools.
   const tokens = r.tokens !== null ? t(l, 'tokens', { n: fmt(r.tokens, l) }) : !r.installed ? '' : r.kind === 'mcp' ? t(l, 'tokensMcp') : t(l, 'tokensUnknown')
   const parts = [source(l, r.source), tokens, r.manual ? t(l, 'manualOnly') : ''].filter(Boolean)
@@ -160,7 +160,7 @@ function Tile2({ r, l }: { r: Row; l: Lang }) {
             {(r.dirs ?? []).map((d) => (
               <Line key={d} justify="between" align="center" gap="xs">
                 <Text muted size="xs" truncate>{d}</Text>
-                <Button variant="outline" size="sm" icon="folder" onPress={() => void plugin.request('folder.open', { path: d })}>{t(l, 'openFolder')}</Button>
+                <Button variant="outline" size="sm" onPress={() => void plugin.request('folder.open', { path: d })}>{t(l, 'openFolder')}</Button>
               </Line>
             ))}
             {isGone(r) ? <Text muted size="xs">{t(l, 'goneHint')}</Text> : null}
@@ -271,7 +271,7 @@ function SkillMap({ l }: { l: Lang }) {
     <Stack gap="md">
       <Line justify="between" align="center" gap="xs">
         <Text muted size="xs">{t(l, 'matrixIntro')}</Text>
-        <Button variant="outline" size="sm" icon="refresh" onPress={loadMatrix}>{t(l, 'matrixReload')}</Button>
+        <Button variant="outline" size="sm" onPress={loadMatrix}>{t(l, 'matrixReload')}</Button>
       </Line>
       <Text size="sm" weight="semibold">{t(l, 'matrixTotals', { n: m.rows.length, claude: n.claude, codex: n.codex, gemini: n.gemini })}</Text>
       <Grid columns={2} gap="sm">
@@ -376,7 +376,7 @@ export default function Panel() {
     <Stack gap="md">
       <Line justify="between">
         <Heading>{t(l, 'title')}</Heading>
-        <Button variant="outline" size="sm" icon="refresh" onPress={() => {
+        <Button variant="outline" size="sm" onPress={() => {
           loadMatrix()
           void plugin.request('inventory.scan', view()).then((x) => set(snap, x))
         }}>
@@ -433,7 +433,7 @@ export default function Panel() {
         <Select
           label={t(l, 'agentFilter')}
           value={read(agentSel)}
-          options={[{ value: 'all', label: t(l, 'allAgents') }, ...ais.map((a) => ({ value: a, label: a }))]}
+          options={[{ value: 'all', label: t(l, 'allAgents') }, ...ais.map((a) => ({ value: a, label: agentLabel(l, a) }))]}
           onChange={(v) => set(agentSel, v)}
         />
       </Grid>
@@ -444,42 +444,43 @@ export default function Panel() {
         </Line>
       ) : null}
 
-      <Tabs label={t(l, 'area')} value={read(tab)} onChange={(v) => set(tab, v)}>
-        <Tab value="skill" label={`${t(l, 'skills')} ${skills.length}`}>
+      <Text muted size="xs">{`${t(l, 'skills')} ${skills.length}｜${t(l, 'mcp')} ${mcp.length}｜${t(l, 'agents')} ${agents.length}｜${t(l, 'plugins')} ${plugins.length}`}</Text>
+      <Tabs label={t(l, 'area')} value={read(tab) === 'other' ? 'skill' : read(tab)} onChange={(v) => set(tab, v)}>
+        <Tab value="skill" label={t(l, 'skills')}>
           <List rows={skills} empty="noSkills" l={l} />
         </Tab>
-        <Tab value="mcp" label={`${t(l, 'mcp')} ${mcp.length}`}>
+        <Tab value="mcp" label={t(l, 'mcp')}>
           <List rows={mcp} empty="noMcp" l={l} />
         </Tab>
-        <Tab value="agent" label={`${t(l, 'agents')} ${agents.length}`}>
+        <Tab value="agent" label={t(l, 'agents')}>
           <List rows={agents} empty="noAgents" l={l} />
         </Tab>
-        <Tab value="plugin" label={`${t(l, 'plugins')} ${plugins.length}`}>
+        <Tab value="plugin" label={t(l, 'plugins')}>
           <List rows={plugins} empty="noPlugins" l={l} />
         </Tab>
         <Tab value="matrix" label={t(l, 'matrixTab')}>
           <SkillMap l={l} />
         </Tab>
-        <Tab value="other" label={t(l, 'other')}>
-          <Stack gap="md">
-            <Switch label={t(l, 'showTiles')} checked={read(showTiles)} onChange={(v) => set(showTiles, v)} />
-            <Select
-              label={t(l, 'language')}
-              value={l}
-              options={[{ value: 'en', label: 'English' }, { value: 'de', label: 'Deutsch' }, { value: 'es', label: 'Español' }, { value: 'zh-TW', label: '繁體中文' }]}
-              onChange={(v) => set(lang, v === 'de' ? 'de' : v === 'es' ? 'es' : v === 'zh-TW' ? 'zh-TW' : 'en')}
-            />
-            {memory.length > 0 ? <Grid columns={1} gap="sm">{memory.map((r) => <Tile2 key={r.id} r={r} l={l} />)}</Grid> : null}
-            <Heading level={3}>{t(l, 'toolsByCalls')}</Heading>
-            {s.tools.length === 0 ? <EmptyState title={t(l, 'noCalls')} /> : s.tools.map((x) => (
-              <Progress key={x.name} label={`${x.name} · ${fmt(x.count, l)}×`} value={Math.round((x.count / maxTool) * 100)} />
-            ))}
-            <Button variant="outline" tone="danger" size="sm" onPress={() => void plugin.request('usage.reset', view()).then((x) => set(snap, x))}>
-              {t(l, 'reset')}
-            </Button>
-          </Stack>
-        </Tab>
       </Tabs>
+      <Collapsible title={t(l, 'other')}>
+        <Stack gap="md">
+          <Switch label={t(l, 'showTiles')} checked={read(showTiles)} onChange={(v) => set(showTiles, v)} />
+          <Select
+            label={t(l, 'language')}
+            value={l}
+            options={[{ value: 'en', label: 'English' }, { value: 'de', label: 'Deutsch' }, { value: 'es', label: 'Español' }, { value: 'zh-TW', label: '繁體中文' }]}
+            onChange={(v) => set(lang, v === 'de' ? 'de' : v === 'es' ? 'es' : v === 'zh-TW' ? 'zh-TW' : 'en')}
+          />
+          {memory.length > 0 ? <Grid columns={1} gap="sm">{memory.map((r) => <Tile2 key={r.id} r={r} l={l} />)}</Grid> : null}
+          <Heading level={3}>{t(l, 'toolsByCalls')}</Heading>
+          {s.tools.length === 0 ? <EmptyState title={t(l, 'noCalls')} /> : s.tools.map((x) => (
+            <Progress key={x.name} label={`${x.name} · ${fmt(x.count, l)}×`} value={Math.round((x.count / maxTool) * 100)} />
+          ))}
+          <Button variant="outline" tone="danger" size="sm" onPress={() => void plugin.request('usage.reset', view()).then((x) => set(snap, x))}>
+            {t(l, 'reset')}
+          </Button>
+        </Stack>
+      </Collapsible>
       <Text muted size="xs">{t(l, 'footer')}</Text>
     </Stack>
   )

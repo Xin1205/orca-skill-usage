@@ -40,7 +40,7 @@ export default defineCheck({
   // One project chosen: its own entries and the calls that happened there.
   project: plugin({ project: '-demo-shop-site', range: 7 }),
   // The most used tools and the settings.
-  other: plugin({ showTiles: false, tab: 'other' }),
+  other: plugin({ showTiles: false }),
   // The same in German.
   de: plugin({ lang: 'de', showTiles: false, tab: 'skill' }),
   'de-overview': plugin({ lang: 'de' }),

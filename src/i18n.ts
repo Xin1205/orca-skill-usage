@@ -610,6 +610,14 @@ export function note(lang: Lang, code: string, extra: { total?: string; calls?: 
 export const dateLocale = (lang: Lang): string => (lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : lang === 'zh-TW' ? 'zh-TW' : 'en-US')
 
 /** Display name of an AI as reported by a transcript, a hook or the inventory. */
+/** Display label of an AI name (from agentName) in the UI language; the name itself stays the identifier. */
+export function agentLabel(lang: Lang, name: string): string {
+  if (lang !== 'zh-TW') return name
+  if (name === 'Shared (.agents)') return '共用（.agents）'
+  if (name === 'Codex (ChatGPT)') return 'Codex（ChatGPT）'
+  return name
+}
+
 export function agentName(raw: string): string {
   const k = raw.toLowerCase()
   if (k.includes('claude')) return 'Claude'
