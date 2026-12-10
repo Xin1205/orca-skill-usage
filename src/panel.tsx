@@ -457,7 +457,7 @@ export default function Panel() {
         <Tab value="plugin" label={`${t(l, 'plugins')} ${plugins.length}`}>
           <List rows={plugins} empty="noPlugins" l={l} />
         </Tab>
-        <Tab value="matrix" label={t(l, 'matrix')}>
+        <Tab value="matrix" label={t(l, 'matrixTab')}>
           <SkillMap l={l} />
         </Tab>
         <Tab value="other" label={t(l, 'other')}>
