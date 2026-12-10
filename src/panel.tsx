@@ -1,6 +1,7 @@
-import { atom, Badge, Button, Callout, Card, Collapsible, EmptyState, Grid, Heading, Input, plugin, Progress, read, RelativeTime, Row as Line, Select, Separator, set, Stack, Switch, Tab, Tabs, Text, type PanelContext } from 'orca'
+import { atom, Badge, Button, Callout, Card, Collapsible, EmptyState, Grid, Heading, Input, plugin, Progress, read, RelativeTime, Row as Line, Select, Separator, set, Stack, Switch, Tab, Table, Tabs, Text, Textarea, type PanelContext } from 'orca'
 import { totalCalls } from './totals'
-import { agentName, agentNames, dateLocale, note, source, t, type Key, type Lang } from './i18n'
+import { agentName, agentNames, dateLocale, note, origin, source, t, type Key, type Lang } from './i18n'
+import { AIS, countByAi, emptyExtra, filterMatrix, linesToPaths, normalizeExtra, type Ai, type MatrixExtra, type MatrixRow, type MatrixSnapshot } from './matrix'
 
 const snap = atom<Snapshot | null>(null)
 const tab = atom('tab', 'skill', { persist: 'plugin' })
@@ -22,6 +23,25 @@ const page = atom<{ key: string; n: number }>('page', { key: '', n: 0 })
 
 const view = (): View => ({ range: read(range), scope: read(project) })
 
+// The skill map: which AI can read which skill. Read from disk on demand, never stored.
+const matrix = atom<MatrixSnapshot | null>(null)
+const matrixFailed = atom('matrixFailed', false)
+const matrixShow = atom('matrixShow', 'all', { persist: 'plugin' })
+const matrixQuery = atom('matrixQuery', '')
+// Extra folders per AI: what was applied, and what the text boxes hold before "Apply".
+const matrixExtra = atom<MatrixExtra>('matrixExtra', emptyExtra(), { persist: 'plugin' })
+const matrixDraft = atom<Record<Ai, string>>('matrixDraft', { claude: '', codex: '', gemini: '' }, { persist: 'plugin' })
+
+function loadMatrix(): void {
+  void plugin
+    .request('matrix.get', { extra: normalizeExtra(read(matrixExtra)) })
+    .then((m) => {
+      set(matrixFailed, false)
+      set(matrix, m)
+    })
+    .catch(() => set(matrixFailed, true))
+}
+
 function load(): void {
   void plugin
     .request('usage.get', view())
@@ -35,6 +55,7 @@ function load(): void {
 export function setup(ctx: PanelContext): void {
   ctx.subscriptions.push(plugin.on('usage.changed', load))
   load()
+  loadMatrix()
 }
 
 // Orca refuses a whole render past 5000 nodes and the fullest card takes about 26, so a page draws at most this many.
@@ -214,6 +235,94 @@ function List({ rows, empty, l }: { rows: Row[]; empty: Key; l: Lang }) {
   )
 }
 
+const AI_KEY: Record<Ai, Key> = { claude: 'ai.claude', codex: 'ai.codex', gemini: 'ai.gemini' }
+const MATRIX_SHOWS = ['all', 'partial', 'shared', 'only:claude', 'only:codex', 'only:gemini'] as const
+const showKey = (v: string): Key => (v.startsWith('only:') ? (`matrixShow.only.${v.slice(5)}` as Key) : (`matrixShow.${v}` as Key))
+
+/** Where each AI reads a skill from: `Claude: user, plugin x · Codex: shared (.agents)`. */
+function fromText(r: MatrixRow, l: Lang): string {
+  return AIS.filter((ai) => r.ais[ai].length > 0)
+    .map((ai) => `${t(l, AI_KEY[ai])}: ${r.ais[ai].map((o) => origin(l, o)).join(', ')}`)
+    .join(' · ')
+}
+
+/** Table of skills by AI, the folders read, and extra folders the person can add. */
+function SkillMap({ l }: { l: Lang }) {
+  const m = read(matrix)
+  if (m === null) {
+    return read(matrixFailed) ? (
+      <Stack gap="sm">
+        <Text muted>{t(l, 'matrixFailed')}</Text>
+        <Button variant="outline" size="sm" onPress={loadMatrix}>{t(l, 'retry')}</Button>
+      </Stack>
+    ) : (
+      <Text muted>{t(l, 'matrixLoading')}</Text>
+    )
+  }
+  const n = countByAi(m.rows)
+  const shown = filterMatrix(m.rows, read(matrixShow), read(matrixQuery))
+  const mark = (r: MatrixRow, ai: Ai): string => (r.ais[ai].length > 0 ? '✓' : '—')
+  const draft = read(matrixDraft)
+  const apply = () => {
+    set(matrixExtra, normalizeExtra({ claude: linesToPaths(draft.claude), codex: linesToPaths(draft.codex), gemini: linesToPaths(draft.gemini) }))
+    loadMatrix()
+  }
+  return (
+    <Stack gap="md">
+      <Line justify="between" align="center" gap="xs">
+        <Text muted size="xs">{t(l, 'matrixIntro')}</Text>
+        <Button variant="outline" size="sm" icon="refresh" onPress={loadMatrix}>{t(l, 'matrixReload')}</Button>
+      </Line>
+      <Text size="sm" weight="semibold">{t(l, 'matrixTotals', { n: m.rows.length, claude: n.claude, codex: n.codex, gemini: n.gemini })}</Text>
+      <Grid columns={2} gap="sm">
+        <Input label={t(l, 'search')} type="search" placeholder={t(l, 'searchPlaceholder')} value={read(matrixQuery)} onChange={(v) => set(matrixQuery, v)} maxLength={80} />
+        <Select
+          label={t(l, 'matrixShow')}
+          value={read(matrixShow)}
+          options={MATRIX_SHOWS.map((v) => ({ value: v, label: t(l, showKey(v)) }))}
+          onChange={(v) => set(matrixShow, v)}
+        />
+      </Grid>
+      <Table
+        label={t(l, 'matrix')}
+        maxHeight="lg"
+        emptyText={t(l, 'matrixEmpty')}
+        columns={[
+          { key: 'name', label: t(l, 'matrixSkill'), width: 'auto', minWidth: 'sm' },
+          ...AIS.map((ai) => ({ key: ai, label: t(l, AI_KEY[ai]), align: 'center' as const, width: 'sm' as const })),
+          { key: 'from', label: t(l, 'matrixFrom'), width: 'auto' as const, hideBelow: 'md' as const }
+        ]}
+        rows={shown.map((r) => ({ key: r.name, cells: { name: r.name, claude: mark(r, 'claude'), codex: mark(r, 'codex'), gemini: mark(r, 'gemini'), from: fromText(r, l) } }))}
+      />
+      <Collapsible title={t(l, 'matrixSources')} description={t(l, 'matrixSourcesNote')}>
+        <Stack gap="xs">
+          {/* Folders that do not exist are left out, except the ones typed in by hand. */}
+          {m.sources.filter((x) => x.found || x.origin === 'custom').map((x) => (
+            <Text key={`${x.ais.join('+')}|${x.dir}`} muted size="xs">
+              {`${x.ais.map((ai) => t(l, AI_KEY[ai])).join(' + ')} · ${origin(l, x.origin)} · ${x.dir} · ${x.found ? t(l, 'matrixFound', { n: x.count }) : t(l, 'matrixMissing')}`}
+            </Text>
+          ))}
+        </Stack>
+      </Collapsible>
+      <Collapsible title={t(l, 'matrixCustom')} description={t(l, 'matrixCustomNote')}>
+        <Stack gap="sm">
+          {AIS.map((ai) => (
+            <Textarea
+              key={ai}
+              label={t(l, 'matrixCustomFor', { ai: t(l, AI_KEY[ai]) })}
+              rows={2}
+              maxLength={3000}
+              value={draft[ai]}
+              onChange={(v) => set(matrixDraft, { ...read(matrixDraft), [ai]: v })}
+            />
+          ))}
+          <Button variant="outline" size="sm" onPress={apply}>{t(l, 'matrixApply')}</Button>
+        </Stack>
+      </Collapsible>
+    </Stack>
+  )
+}
+
 /** Plain hints on how to reduce what is loaded. No recommendation about a specific entry. */
 function InfoBox({ l }: { l: Lang }) {
   return (
@@ -267,7 +376,10 @@ export default function Panel() {
     <Stack gap="md">
       <Line justify="between">
         <Heading>{t(l, 'title')}</Heading>
-        <Button variant="outline" size="sm" icon="refresh" onPress={() => void plugin.request('inventory.scan', view()).then((x) => set(snap, x))}>
+        <Button variant="outline" size="sm" icon="refresh" onPress={() => {
+          loadMatrix()
+          void plugin.request('inventory.scan', view()).then((x) => set(snap, x))
+        }}>
           {t(l, 'rescan')}
         </Button>
       </Line>
@@ -344,6 +456,9 @@ export default function Panel() {
         </Tab>
         <Tab value="plugin" label={`${t(l, 'plugins')} ${plugins.length}`}>
           <List rows={plugins} empty="noPlugins" l={l} />
+        </Tab>
+        <Tab value="matrix" label={t(l, 'matrix')}>
+          <SkillMap l={l} />
         </Tab>
         <Tab value="other" label={t(l, 'other')}>
           <Stack gap="md">

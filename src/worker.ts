@@ -6,7 +6,8 @@ import { realpathSync, statSync } from 'node:fs'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { homedir } from 'node:os'
 import { emptyHistory, importHistory, listProjects, listSessionFiles, parseHistory, pickSession, type FileRef, type HistoryState, type Progress } from './history'
-import { scanInventory, scanProjectNames, scanProjectParents, type Item } from './inventory'
+import { scanInventory, scanProjectNames, scanProjectParents, scanSkillMap, type Item } from './inventory'
+import { normalizeExtra, type MatrixSnapshot } from './matrix'
 import { loadJson, saveJson } from './store'
 import { demoSnapshot } from './demo'
 import { mergeRows } from './merge'
@@ -363,6 +364,13 @@ export default function activate(orca: OrcaWorkerApi): void {
     } catch {
       return { opened: false }
     }
+  })
+  // Which AI can read which skill: read on demand (a few hundred small files), never stored. Extra folders come from the panel.
+  orca.panels.handle('matrix.get', async (input: unknown) => {
+    const extra = normalizeExtra(typeof input === 'object' && input !== null ? (input as { extra?: unknown }).extra : undefined)
+    const map = await scanSkillMap(homeDir(), extra)
+    const out: MatrixSnapshot = { rows: map.rows, sources: map.sources.map((x) => ({ ...x, dir: short(x.dir) })), scannedAt: Date.now() }
+    return JSON.parse(JSON.stringify(out)) as MatrixSnapshot
   })
   orca.panels.handle('inventory.scan', (view) => {
     scheduleImport(200)

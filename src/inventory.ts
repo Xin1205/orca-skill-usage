@@ -1,8 +1,9 @@
 // Inventory: what does Claude Code load that costs context? Read-only.
 import { constants } from 'node:fs'
-import { open, readdir, realpath } from 'node:fs/promises'
+import { open, readdir, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, dirname, isAbsolute, join, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
+import { AIS, buildMatrix, emptyExtra, type MatrixExtra, type MatrixRow, type MatrixSource, type MatrixSourceOut } from './matrix'
 
 export type Item = {
   kind: 'skill' | 'mcp' | 'agent' | 'plugin' | 'memory'
@@ -334,4 +335,101 @@ export async function scanInventory(home: string = homedir()): Promise<Item[]> {
   }
   for (const item of byKey.values()) if (item.kind === 'skill' && item.scope === 'global' && ORCA_SKILLS.has(item.id)) item.source = 'orca'
   return [...byKey.values()].slice(0, MAX_ITEMS * 3)
+}
+
+// --- Which AI can read which skill (the "skill map" tab) ---
+
+/** Skill names in a folder: `dir/SKILL.md`, up to two folder levels below (e.g. `synced/<id>/<skill>`); dot folders are skipped. */
+async function skillNames(root: string, depth = 0): Promise<string[]> {
+  const out: string[] = []
+  for (const dir of await names(root)) {
+    const text = await read(join(root, dir, 'SKILL.md'))
+    if (text === null) {
+      if (depth < 2) out.push(...(await skillNames(join(root, dir), depth + 1)))
+      continue
+    }
+    out.push((parseFrontmatter(text).name || dir).slice(0, MAX_NAME))
+    if (out.length >= MAX_ITEMS) break
+  }
+  return out
+}
+
+/** Skill folders of the enabled Claude Code plugins (install path checked to lie below ~/.claude/plugins). */
+async function claudePluginSkillDirs(home: string): Promise<MatrixSource[]> {
+  const claude = join(home, '.claude')
+  const installed = asRecord((await readJson(join(claude, 'plugins', 'installed_plugins.json'))).plugins)
+  const enabled = asRecord((await readJson(join(claude, 'settings.json'))).enabledPlugins)
+  const out: MatrixSource[] = []
+  for (const [key, versions] of Object.entries(installed)) {
+    if (enabled[key] !== true) continue
+    const first = Array.isArray(versions) ? asRecord(versions[0]) : {}
+    const path = await insidePlugins(home, first.installPath)
+    if (path !== null) out.push({ ais: ['claude'], dir: join(path, 'skills'), origin: `plugin:${key.split('@')[0].slice(0, MAX_NAME)}` })
+  }
+  // Plugins the Claude app syncs from the account: ~/.claude/plugins/synced/<account>/<plugin>/ with .claude-plugin/plugin.json.
+  const synced = join(claude, 'plugins', 'synced')
+  for (const account of await names(synced)) {
+    for (const dir of await names(join(synced, account))) {
+      const manifest = await readJson(join(synced, account, dir, '.claude-plugin', 'plugin.json'))
+      if (Object.keys(manifest).length === 0) continue
+      const name = typeof manifest.name === 'string' && manifest.name !== '' ? manifest.name : dir
+      out.push({ ais: ['claude'], dir: join(synced, account, dir, 'skills'), origin: `plugin:${name.slice(0, MAX_NAME)}` })
+    }
+  }
+  return out
+}
+
+/**
+ * The folders each AI reads skills from (checked on Windows, December 2026):
+ * - Claude Code: `~/.claude/skills` (incl. `synced`), enabled plugins, plugins synced from the account (`~/.claude/plugins/synced`), `<project>/.claude/skills`.
+ * - Codex: `~/.codex/skills`, its bundled `~/.codex/skills/.system`, the shared `~/.agents/skills`, `<project>/.agents/skills`.
+ * - Gemini / Antigravity: `~/.gemini/config/skills`, `~/.gemini/config/plugins/<p>/skills`, `<project>/.agents/skills`.
+ * Projects are the ones registered in `~/.claude.json` (not the home folder, not worktrees). Anything else goes into `extra`.
+ */
+export async function skillMapSources(home: string, extra: MatrixExtra = emptyExtra()): Promise<MatrixSource[]> {
+  const sources: MatrixSource[] = [
+    { ais: ['claude'], dir: join(home, '.claude', 'skills'), origin: 'user' },
+    ...(await claudePluginSkillDirs(home)),
+    { ais: ['codex'], dir: join(home, '.codex', 'skills'), origin: 'user' },
+    { ais: ['codex'], dir: join(home, '.codex', 'skills', '.system'), origin: 'system' },
+    { ais: ['codex'], dir: join(home, '.agents', 'skills'), origin: 'shared' },
+    { ais: ['gemini'], dir: join(home, '.gemini', 'config', 'skills'), origin: 'user' }
+  ]
+  for (const p of await names(join(home, '.gemini', 'config', 'plugins'))) {
+    sources.push({ ais: ['gemini'], dir: join(home, '.gemini', 'config', 'plugins', p, 'skills'), origin: `plugin:${p.slice(0, MAX_NAME)}` })
+  }
+  const cfg = await readJson(join(home, '.claude.json'))
+  // The home folder is no project (its folders are already read above), and worktrees are copies of a project.
+  const same = (a: string, b: string): boolean => (process.platform === 'win32' ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b))
+  const projects = Object.keys(asRecord(cfg.projects)).filter((p) => isAbsolute(p) && !p.includes('\0') && !same(p, home) && !/[\\/]\.claude[\\/]worktrees[\\/]/.test(p))
+  for (const path of projects.slice(0, MAX_PROJECTS)) {
+    const origin = `project:${basename(path).slice(0, MAX_NAME)}`
+    sources.push({ ais: ['claude'], dir: join(path, '.claude', 'skills'), origin })
+    sources.push({ ais: ['codex', 'gemini'], dir: join(path, '.agents', 'skills'), origin })
+  }
+  for (const ai of AIS) for (const dir of extra[ai]) sources.push({ ais: [ai], dir, origin: 'custom' })
+  // The same folder for the same AIs only once (the home folder can be registered as a project, paths differ in case or slashes).
+  const seen = new Set<string>()
+  return sources.filter((x) => {
+    const path = x.dir.replace(/[\\/]+/g, '/')
+    const key = `${x.ais.join('+')}|${process.platform === 'win32' ? path.toLowerCase() : path}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+/** Reads every source folder (read-only) and joins them into the skill map. */
+export async function scanSkillMap(home: string = homedir(), extra: MatrixExtra = emptyExtra()): Promise<{ rows: MatrixRow[]; sources: MatrixSourceOut[] }> {
+  const sources = await skillMapSources(home, extra)
+  const found = await Promise.all(
+    sources.map(async (source) => {
+      const exists = await stat(source.dir).then((s) => s.isDirectory()).catch(() => false)
+      return { source, names: exists ? await skillNames(source.dir) : [], exists }
+    })
+  )
+  return {
+    rows: buildMatrix(found),
+    sources: found.map(({ source, names: n, exists }) => ({ ...source, count: n.length, found: exists }))
+  }
 }

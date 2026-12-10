@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "skill-usage",
   "name": "Skill Usage",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "查看你在 Claude Code、Codex 與 Gemini 中，實際用到哪些 Skill、MCP 伺服器、代理與外掛（可依專案區分），以及沒用到的項目佔了多少情境 token。支援繁體中文、英文、德文與西班牙文。僅在本機執行，不追蹤。",
   "engines": {
     "orca": ">=1.4.248"

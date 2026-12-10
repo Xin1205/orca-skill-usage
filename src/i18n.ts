@@ -110,7 +110,40 @@ const en = {
   'note.content': 'Loaded on a call: about {n} tokens each, {calls} calls ≈ {total} tokens in this period',
   'note.tools': '{n} tool(s) used: {list}',
   'note.enabled': 'enabled',
-  'note.disabled': 'disabled'
+  'note.disabled': 'disabled',
+  matrix: 'AI skill map',
+  matrixIntro: 'Which skills each AI can read, from the folders it loads skills from. ✓ = that AI can read it. Read-only: nothing is changed.',
+  matrixSkill: 'Skill',
+  matrixFrom: 'From',
+  'ai.claude': 'Claude',
+  'ai.codex': 'Codex',
+  'ai.gemini': 'Gemini · Antigravity',
+  matrixTotals: '{n} skills · Claude {claude} · Codex {codex} · Gemini {gemini}',
+  matrixShow: 'Show',
+  'matrixShow.all': 'All skills',
+  'matrixShow.partial': 'Not in every AI',
+  'matrixShow.shared': 'In every AI',
+  'matrixShow.only.claude': 'Only Claude',
+  'matrixShow.only.codex': 'Only Codex',
+  'matrixShow.only.gemini': 'Only Gemini · Antigravity',
+  matrixEmpty: 'No skills found',
+  matrixLoading: 'Reading skill folders…',
+  matrixFailed: 'Could not read the skill folders.',
+  matrixSources: 'Folders read',
+  matrixSourcesNote: 'Each folder, the AIs that read it, and how many skills it holds.',
+  matrixFound: '{n} skills',
+  matrixMissing: 'not found',
+  matrixCustom: 'Extra folders',
+  matrixCustomNote: 'Empty by default. One absolute path per line, for skill folders this plugin does not know. Max 10 per AI.',
+  matrixCustomFor: 'Extra folders for {ai}',
+  matrixApply: 'Apply',
+  matrixReload: 'Reload map',
+  'origin.user': 'user',
+  'origin.system': 'built-in',
+  'origin.shared': 'shared (.agents)',
+  'origin.plugin': 'plugin {n}',
+  'origin.project': 'project {n}',
+  'origin.custom': 'extra folder'
 }
 
 const de: typeof en = {
@@ -222,7 +255,40 @@ const de: typeof en = {
   'note.content': 'Beim Aufruf geladen: ca. {n} Token je Aufruf, {calls} Aufrufe ≈ {total} Token im Zeitraum',
   'note.tools': '{n} Tool(s) genutzt: {list}',
   'note.enabled': 'aktiviert',
-  'note.disabled': 'deaktiviert'
+  'note.disabled': 'deaktiviert',
+  matrix: 'Skills je KI',
+  matrixIntro: 'Welche Skills jede KI lesen kann, aus den Ordnern, aus denen sie Skills lädt. ✓ = diese KI kann ihn lesen. Nur lesend: nichts wird geändert.',
+  matrixSkill: 'Skill',
+  matrixFrom: 'Herkunft',
+  'ai.claude': 'Claude',
+  'ai.codex': 'Codex',
+  'ai.gemini': 'Gemini · Antigravity',
+  matrixTotals: '{n} Skills · Claude {claude} · Codex {codex} · Gemini {gemini}',
+  matrixShow: 'Anzeigen',
+  'matrixShow.all': 'Alle Skills',
+  'matrixShow.partial': 'Nicht bei jeder KI',
+  'matrixShow.shared': 'Bei jeder KI',
+  'matrixShow.only.claude': 'Nur Claude',
+  'matrixShow.only.codex': 'Nur Codex',
+  'matrixShow.only.gemini': 'Nur Gemini · Antigravity',
+  matrixEmpty: 'Keine Skills gefunden',
+  matrixLoading: 'Skill-Ordner werden gelesen…',
+  matrixFailed: 'Die Skill-Ordner konnten nicht gelesen werden.',
+  matrixSources: 'Gelesene Ordner',
+  matrixSourcesNote: 'Jeder Ordner, die KIs, die ihn lesen, und wie viele Skills er enthält.',
+  matrixFound: '{n} Skills',
+  matrixMissing: 'nicht gefunden',
+  matrixCustom: 'Weitere Ordner',
+  matrixCustomNote: 'Standardmäßig leer. Ein absoluter Pfad pro Zeile, für Skill-Ordner, die das Plugin nicht kennt. Höchstens 10 je KI.',
+  matrixCustomFor: 'Weitere Ordner für {ai}',
+  matrixApply: 'Übernehmen',
+  matrixReload: 'Neu lesen',
+  'origin.user': 'Nutzer',
+  'origin.system': 'eingebaut',
+  'origin.shared': 'geteilt (.agents)',
+  'origin.plugin': 'Plugin {n}',
+  'origin.project': 'Projekt {n}',
+  'origin.custom': 'weiterer Ordner'
 }
 
 const es: typeof en = {
@@ -334,7 +400,40 @@ const es: typeof en = {
   'note.content': 'Cargado en cada llamada: unos {n} tokens, {calls} llamadas ≈ {total} tokens en este periodo',
   'note.tools': '{n} herramienta(s) usadas: {list}',
   'note.enabled': 'activado',
-  'note.disabled': 'desactivado'
+  'note.disabled': 'desactivado',
+  matrix: 'Skills por IA',
+  matrixIntro: 'Qué skills puede leer cada IA, según las carpetas de las que carga skills. ✓ = esa IA puede leerla. Solo lectura: no se cambia nada.',
+  matrixSkill: 'Skill',
+  matrixFrom: 'Origen',
+  'ai.claude': 'Claude',
+  'ai.codex': 'Codex',
+  'ai.gemini': 'Gemini · Antigravity',
+  matrixTotals: '{n} skills · Claude {claude} · Codex {codex} · Gemini {gemini}',
+  matrixShow: 'Mostrar',
+  'matrixShow.all': 'Todas las skills',
+  'matrixShow.partial': 'No en todas las IA',
+  'matrixShow.shared': 'En todas las IA',
+  'matrixShow.only.claude': 'Solo Claude',
+  'matrixShow.only.codex': 'Solo Codex',
+  'matrixShow.only.gemini': 'Solo Gemini · Antigravity',
+  matrixEmpty: 'No se encontraron skills',
+  matrixLoading: 'Leyendo carpetas de skills…',
+  matrixFailed: 'No se pudieron leer las carpetas de skills.',
+  matrixSources: 'Carpetas leídas',
+  matrixSourcesNote: 'Cada carpeta, las IA que la leen y cuántas skills contiene.',
+  matrixFound: '{n} skills',
+  matrixMissing: 'no encontrada',
+  matrixCustom: 'Carpetas adicionales',
+  matrixCustomNote: 'Vacío por defecto. Una ruta absoluta por línea, para carpetas de skills que el plugin no conoce. Máximo 10 por IA.',
+  matrixCustomFor: 'Carpetas adicionales para {ai}',
+  matrixApply: 'Aplicar',
+  matrixReload: 'Volver a leer',
+  'origin.user': 'usuario',
+  'origin.system': 'integrada',
+  'origin.shared': 'compartida (.agents)',
+  'origin.plugin': 'plugin {n}',
+  'origin.project': 'proyecto {n}',
+  'origin.custom': 'carpeta adicional'
 }
 
 const zhTW: typeof en = {
@@ -446,7 +545,40 @@ const zhTW: typeof en = {
   'note.content': '呼叫時載入：每次約 {n} token，{calls} 次呼叫 ≈ 此期間共 {total} token',
   'note.tools': '使用了 {n} 個工具：{list}',
   'note.enabled': '已啟用',
-  'note.disabled': '已停用'
+  'note.disabled': '已停用',
+  matrix: '各 AI 技能對照',
+  matrixIntro: '依各 AI 實際讀取技能的資料夾比對，列出誰讀得到哪些技能。✓＝該 AI 讀得到。只讀檔案，不會更動任何東西。',
+  matrixSkill: '技能',
+  matrixFrom: '來源',
+  'ai.claude': 'Claude',
+  'ai.codex': 'Codex（小特）',
+  'ai.gemini': 'Gemini·Antigravity（小雙）',
+  matrixTotals: '共 {n} 個技能｜Claude {claude}｜Codex {codex}｜Gemini {gemini}',
+  matrixShow: '顯示',
+  'matrixShow.all': '全部技能',
+  'matrixShow.partial': '不是三家都有',
+  'matrixShow.shared': '三家都有',
+  'matrixShow.only.claude': '只有 Claude 有',
+  'matrixShow.only.codex': '只有 Codex（小特）有',
+  'matrixShow.only.gemini': '只有 Gemini·Antigravity（小雙）有',
+  matrixEmpty: '沒有找到技能',
+  matrixLoading: '正在讀取技能資料夾…',
+  matrixFailed: '讀不到技能資料夾。',
+  matrixSources: '讀取的資料夾',
+  matrixSourcesNote: '每個資料夾由哪些 AI 讀取、裡面有幾個技能。',
+  matrixFound: '{n} 個技能',
+  matrixMissing: '找不到',
+  matrixCustom: '自訂資料夾',
+  matrixCustomNote: '預設留空。一行一個完整路徑，用來補這個外掛不認得的技能資料夾；每家最多 10 個。',
+  matrixCustomFor: '{ai} 的自訂資料夾',
+  matrixApply: '套用',
+  matrixReload: '重新讀取',
+  'origin.user': '使用者',
+  'origin.system': '內建',
+  'origin.shared': '共用（.agents）',
+  'origin.plugin': '外掛 {n}',
+  'origin.project': '專案 {n}',
+  'origin.custom': '自訂資料夾'
 }
 
 export type Key = keyof typeof en
@@ -486,4 +618,11 @@ export function agentName(raw: string): string {
 /** The same AI can arrive under several raw names (`claude`, `claude-code`); one name each, sorted. */
 export function agentNames(raws: string[]): string[] {
   return [...new Set(raws.map(agentName))].sort()
+}
+
+/** Translates an origin code of the skill map (`user`, `plugin:x`, `project:x` ...). */
+export function origin(lang: Lang, code: string): string {
+  const [head, ...rest] = code.split(':')
+  const key = `origin.${head}` as Key
+  return key in en ? t(lang, key, { n: rest.join(':') }) : code
 }

@@ -9,6 +9,8 @@ declare module 'orca' {
     'inventory.scan': { input: View; output: Snapshot }
     /** Starts counting from now: clears counters and ignores older history. */
     'usage.reset': { input: View; output: Snapshot }
+    /** Which AI can read which skill (`matrix.ts`); `extra` = extra folders per AI typed in by the person. */
+    'matrix.get': { input: { extra: Record<'claude' | 'codex' | 'gemini', string[]> }; output: import('./matrix').MatrixSnapshot }
   }
   interface PluginPanelEvents {
     /** Signal only; the panel then asks `usage.get`. */
