@@ -160,7 +160,7 @@ function Tile2({ r, l }: { r: Row; l: Lang }) {
             {(r.dirs ?? []).map((d) => (
               <Line key={d} justify="between" align="center" gap="xs">
                 <Text muted size="xs" truncate>{d}</Text>
-                <Button variant="outline" size="sm" onPress={() => void plugin.request('folder.open', { path: d })}>{t(l, 'openFolder')}</Button>
+                <Button variant="outline" size="sm" icon="folder" onPress={() => void plugin.request('folder.open', { path: d })}>{t(l, 'openFolder')}</Button>
               </Line>
             ))}
             {isGone(r) ? <Text muted size="xs">{t(l, 'goneHint')}</Text> : null}
@@ -271,7 +271,7 @@ function SkillMap({ l }: { l: Lang }) {
     <Stack gap="md">
       <Line justify="between" align="center" gap="xs">
         <Text muted size="xs">{t(l, 'matrixIntro')}</Text>
-        <Button variant="outline" size="sm" onPress={loadMatrix}>{t(l, 'matrixReload')}</Button>
+        <Button variant="outline" size="sm" icon="refresh" onPress={loadMatrix}>{t(l, 'matrixReload')}</Button>
       </Line>
       <Text size="sm" weight="semibold">{t(l, 'matrixTotals', { n: m.rows.length, claude: n.claude, codex: n.codex, gemini: n.gemini })}</Text>
       <Grid columns={2} gap="sm">
@@ -376,7 +376,7 @@ export default function Panel() {
     <Stack gap="md">
       <Line justify="between">
         <Heading>{t(l, 'title')}</Heading>
-        <Button variant="outline" size="sm" onPress={() => {
+        <Button variant="outline" size="sm" icon="refresh" onPress={() => {
           loadMatrix()
           void plugin.request('inventory.scan', view()).then((x) => set(snap, x))
         }}>
